@@ -29,7 +29,7 @@ export const CustomFilePicker: React.FC<CustomFilePickerProps> = ({
       <div onClick={openFileDialog}>{text}</div>
       <input
         type="file"
-        accept=".json"
+        accept=".json,.maFile"
         style={{ display: 'none' }}
         onChange={handleFileChange}
         ref={fileInputRef}

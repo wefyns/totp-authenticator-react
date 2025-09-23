@@ -131,3 +131,19 @@
 .qrCodeHint {
   text-align: center;
 }
+
+/* Add these styles to your existing styles.module.css file */
+
+.timerContainer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}
+
+.timeRemaining {
+  font-size: 10px;
+  color: #666;
+  margin-top: 2px;
+}
