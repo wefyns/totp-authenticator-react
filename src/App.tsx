@@ -1,32 +1,13 @@
-import i18n from 'i18next'
-import * as Yup from 'yup'
-import * as Locales from 'yup-locales'
+import type { ReactElement } from 'react'
+import { AlertProvider, ErrorBoundary } from 'src/common'
+import { TotpPage } from 'src/pages/totp/TotpPage'
 
-import { Route, BrowserRouter as Router, Routes } from 'react-router-dom'
-
-import { GuestRoute } from './config/routes/index'
-import { TotpPage } from './pages/totp'
-
-function App(): JSX.Element {
-  const locales: Record<string, Yup.LocaleObject> = { ...Locales }
-  Yup?.setLocale(locales[i18n.language ?? 'ru'])
-
+export default function App(): ReactElement {
   return (
-    <Router>
-      <main>
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <GuestRoute>
-                <TotpPage />
-              </GuestRoute>
-            }
-          />
-        </Routes>
-      </main>
-    </Router>
+    <ErrorBoundary>
+      <AlertProvider>
+        <TotpPage />
+      </AlertProvider>
+    </ErrorBoundary>
   )
 }
-
-export default App

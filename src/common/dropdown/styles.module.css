@@ -1,38 +1,115 @@
-.container {
+.root {
   position: relative;
-  border-radius: 5px;
+  display: inline-flex;
 }
 
-.dropdown {
-  cursor: pointer;
+.trigger {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  transition: background-color 0.15s ease;
 }
 
-.dropdown.open + .content {
-  width: 100%;
-  display: block;
+.trigger:not(:disabled):hover {
+  background: var(--color-accent-hover);
+}
+
+.triggerCompact {
+  width: 36px;
+  height: 36px;
+}
+
+.menu {
   position: absolute;
-  top: 110%;
-  left: 0;
-  background-color: var(--dropdown-bg-default);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-  z-index: 1;
-  border-radius: 5px;
-  animation: 0.2s slide;
-  color: var(--dropdown-text-default);
+  z-index: 30;
+  top: calc(100% + 6px);
+  min-width: 230px;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-menu);
 }
 
-.content {
-  display: none;
+.alignEnd {
+  right: 0;
 }
 
-@keyframes slide {
-  from {
-    transform: translateY(-20px);
-    opacity: 0;
-  }
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
 
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
+.item:not(:disabled):hover,
+.item:not(:disabled):focus-visible {
+  background: var(--color-surface-muted);
+}
+
+.item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.danger {
+  color: var(--color-danger);
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: var(--color-text-muted);
+}
+
+.danger .icon {
+  color: var(--color-danger);
+}
+
+.label {
+  flex: 1;
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--color-text-muted);
+  border-radius: 4px;
+  color: var(--color-on-accent);
+}
+
+.checkboxChecked {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.separator {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--color-border);
 }

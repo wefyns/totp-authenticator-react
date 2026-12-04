@@ -1,12 +1,47 @@
-# Try Web Demo
+# TOTP Authenticator
 
-- [Click to try demo](https://totp-authenticator-cb826.web.app)
+Browser authenticator for TOTP, HOTP and Steam Guard. Secrets stay in this browser. Nothing is sent to a server.
 
-# TOTP Authentication App
+[Try the demo](https://totp-authenticator-cb826.web.app)
 
-## Support the Project
+## What it does
 
-If you find this project helpful, you can support its development by making a donation. Your contribution will help maintain and improve the project.
+- Add a token by hand, from a QR image, from the camera, or by pasting an `otpauth://` link.
+- Keep the algorithm, digit count, period and HOTP counter from that link.
+- Accept secrets with spaces, as hex, or as base64.
+- Import and export a JSON backup. Import can merge with the current list or replace it.
+- Import a Steam `maFile` and a Google Authenticator transfer (`otpauth-migration://`).
+- Show a QR code so a standard token can be moved to another authenticator. Steam Guard has no standard QR, so the app does not invent one.
+- Copy the current code, edit a token, reorder the list, and undo a deletion.
+- Optional passphrase. While it is on, the saved list is encrypted. The exported backup is still plain text, and the app says so. Forgetting the passphrase means the only way back is erasing the saved tokens.
+- The list locks itself after the tab has been hidden for five minutes, or from the menu.
+- Search by account or issuer. A warning appears when this device's clock disagrees with the site's clock by more than a minute.
+
+## Run it
+
+Yarn only. Node 24 is listed in `.nvmrc`; Node 22.22 and 26 also match `package.json`.
+
+```bash
+yarn install
+yarn dev
+```
+
+The dev server is [http://localhost:5173](http://localhost:5173).
+
+```bash
+yarn test
+yarn typecheck
+yarn lint
+yarn format:check
+yarn build
+yarn preview
+```
+
+`yarn preview` serves the production build on port 3000.
+
+Tokens are stored in `localStorage` under the key `totps`. Without a passphrase they are plain text, so a browser extension on this site can read them. Details are in [docs/security.md](docs/security.md). How the files are shaped is in [docs/data-formats.md](docs/data-formats.md).
+
+## Support the project
 
 ### Donate via USDT TRC20
 
@@ -25,52 +60,3 @@ If you find this project helpful, you can support its development by making a do
 ![TON](https://cdn-icons-png.flaticon.com/128/12114/12114247.png)
 
 **TON Address:** `UQDMWU5uwi-AlWp9QyI8zgrGsThHfYIHfXDaTo7H_w19GuYW`
-
-This is a simple TOTP (Time-based One-Time Password) authentication application implemented in React using react-beautiful-dnd for drag-and-drop functionality. The app supports manual addition of TOTP tokens, importing from a JSON file, and scanning QR codes for quick setup.
-
-# Instructions
-##Running the Application
-
-Install dependencies: `npm install` or `npm install --legacy-peer-deps`
-Start the development server: `npm start`
-
-# Usage
-##Manual Token Addition:
-
-Click on the "Add" button in the top left corner.
-Choose "Manual" from the dropdown.
-Fill in the label and secret values in the form and submit.
-
-## QR Code Scanning:
-
-Click on the "Add" button in the top left corner.
-Choose "Qr Code" from the dropdown.
-A modal with a QR code scanner will appear. Scan the QR code of your TOTP token.
-Drag and Drop:
-
-Tokens in the list can be reordered using drag-and-drop. Click and drag on the token to the desired position.
-
-## Export/Import:
-
-Click on the "Export TOTP Data" option in the right dropdown to export all tokens to a JSON file.
-To import tokens, use the "Import TOTP Data from file" option in the right dropdown and select the JSON file.
-Token Actions:
-
-Click on a token to copy its current OTP (One-Time Password) to the clipboard.
-Remove a token by clicking on the delete icon.
-
-## Auto-refresh:
-
-Tokens' OTPs are automatically refreshed every 3 seconds.
-
-## Notes
-All added tokens are stored locally in the browser's localStorage.
-If no tokens are added, a message will indicate that no TOTP tokens have been added yet.
-Feel free to contribute to the project and enhance its features!
-
-Technologies Used
-- React
-- react-beautiful-dnd
-- otpauth
-- usehooks-ts
-

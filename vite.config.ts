@@ -1,32 +1,28 @@
-import { defineConfig, splitVendorChunkPlugin } from 'vite'
+import { fileURLToPath } from 'node:url'
+import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import legacy from '@vitejs/plugin-legacy'
-import svgr from 'vite-plugin-svgr'
-import { nodePolyfills } from 'vite-plugin-node-polyfills'
+import { defineConfig } from 'vitest/config'
 
-// https://vitejs.dev/config/
+// https://vite.dev/config/
 export default defineConfig({
-  plugins: [
-    react(),
-    nodePolyfills(),
-    svgr(),
-    splitVendorChunkPlugin(),
-    legacy({
-      targets: ['IE >= 11'],
-      additionalLegacyPolyfills: ['whatwg-fetch'],
-    }),
-  ],
+  plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      src: '/src',
+      src: fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
   server: {
-    port: 4000,
+    port: 5173,
     strictPort: true,
   },
   preview: {
     port: 3000,
     strictPort: true,
+  },
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
+    restoreMocks: true,
   },
 })

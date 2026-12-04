@@ -1,0 +1,40 @@
+.wrapper {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ring {
+  display: block;
+  /* The circle is drawn from twelve o'clock, clockwise. */
+  transform: rotate(-90deg);
+}
+
+.track,
+.progress {
+  fill: none;
+  stroke-linecap: butt;
+}
+
+.track {
+  stroke: var(--color-ring-track);
+}
+
+.progress {
+  stroke: var(--color-code);
+  transition:
+    stroke-dashoffset 1s linear,
+    stroke 0.3s ease;
+}
+
+.ring[data-urgent='true'] .progress {
+  stroke: var(--color-danger);
+}
+
+.unit {
+  margin-left: 1px;
+}

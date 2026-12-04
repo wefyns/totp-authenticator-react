@@ -3,9 +3,9 @@
   "printWidth": 100,
   "useTabs": false,
   "bracketSpacing": true,
-  "jsxBracketSameLine": false,
   "singleQuote": true,
   "trailingComma": "es5",
   "arrowParens": "avoid",
-  "semi": false
+  "semi": false,
+  "endOfLine": "lf"
 }

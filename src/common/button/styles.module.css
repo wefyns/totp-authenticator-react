@@ -1,30 +1,105 @@
-.primary {
-  width: 100%;
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font: inherit;
   font-size: 14px;
   font-weight: 600;
-  border-radius: 5px;
-  color: var(--button-text);
-  padding: 10px 20px;
-  background-color: var(--red-secondary);
+  line-height: 1;
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    filter 0.15s ease;
+}
+
+.button:disabled {
+  opacity: 0.55;
+}
+
+.primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.primary:not(:disabled):hover {
+  background: var(--color-accent-hover);
 }
 
 .secondary {
-  width: 100%;
-  height: 50px;
-  display: flex;
-  padding: 0 20px;
-  border-radius: 8px;
-  margin: 0 0 20px 0;
-  align-items: center;
-  display: -webkit-box;
-  display: -ms-flexbox;
-  -ms-flex-align: center;
-  -webkit-box-align: center;
-  background-color: var(--button-text);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border);
 }
 
-.secondary span {
-  font-weight: 600;
-  margin: 0 0 0 20px;
-  color: var(--background);
+.secondary:not(:disabled):hover {
+  background: var(--color-surface-muted);
+}
+
+.danger {
+  background: var(--color-danger);
+  color: #fff;
+}
+
+.danger:not(:disabled):hover {
+  filter: brightness(1.12);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--color-text);
+}
+
+.ghost:not(:disabled):hover {
+  background: var(--color-surface-muted);
+}
+
+.small {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.iconButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  transition: background-color 0.15s ease;
+}
+
+.iconButton:disabled {
+  opacity: 0.55;
+}
+
+.accent {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.accent:not(:disabled):hover {
+  background: var(--color-accent-hover);
+}
+
+.quiet {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  background: transparent;
+}
+
+.quiet:not(:disabled):hover {
+  color: var(--color-text);
+  background: var(--color-surface-muted);
 }
