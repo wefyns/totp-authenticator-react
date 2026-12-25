@@ -12,7 +12,7 @@ import styles from './styles.module.css'
 
 type ItemCallbacks = Pick<
   TotpItemProps,
-  'onCopy' | 'onEdit' | 'onShowQr' | 'onNextCode' | 'onRemoveRequest'
+  'onCopy' | 'onEdit' | 'onShowQr' | 'onShowTrades' | 'onNextCode' | 'onRemoveRequest'
 >
 
 export interface TotpListProps extends ItemCallbacks {

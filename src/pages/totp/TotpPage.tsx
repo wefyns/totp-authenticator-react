@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent, type ReactElement } from 'react'
+import { useCallback, useId, useState, type FormEvent, type ReactElement } from 'react'
 import { AddIcon, DownloadIcon, KeyIcon, MenuIcon, QrIcon, UploadIcon } from 'src/assets/icons'
 import {
   Button,
@@ -17,6 +17,8 @@ import { useNow } from 'src/hooks/useNow'
 import { useTheme } from 'src/hooks/useTheme'
 import { useVault } from 'src/hooks/useVault'
 import { copyText } from 'src/lib/clipboard'
+import type { SignIn } from 'src/lib/steam/auth'
+import { canReachSteam } from 'src/lib/steam/transport'
 import { CODE_UNAVAILABLE, LIMITS } from 'src/lib/totp/constants'
 import { parseMigrationExport } from 'src/lib/totp/migration'
 import {
@@ -41,12 +43,15 @@ import { ImportBackupDialog, type PendingImport } from './ImportBackupDialog'
 import { Notice } from './Notice'
 import { PassphraseDialog } from './PassphraseDialog'
 import { QrScannerDialog, type ImportedMigration } from './QrScannerDialog'
+import { SteamTradesDialog } from './SteamTradesDialog'
 import { TokenForm } from './TokenForm'
 import { TokenQrDialog } from './TokenQrDialog'
 import { TotpList } from './TotpList'
 import styles from './styles.module.css'
 
 const JSON_FILES = '.json,application/json'
+/** No filter: systems do not know .maFile and grey such files out. The content is checked anyway. */
+const ANY_FILE = ''
 
 const EMPTY_DRAFT: TokenInput = { type: 'totp', label: '', secret: '' }
 
@@ -88,11 +93,27 @@ export function TotpPage(): ReactElement {
   const [pendingImport, setPendingImport] = useState<PendingImport | null>(null)
   const [removal, setRemoval] = useState<{ token: Token; index: number } | null>(null)
   const [qrToken, setQrToken] = useState<Token | null>(null)
+  const [tradesId, setTradesId] = useState<string | null>(null)
   const [passphraseOpen, setPassphraseOpen] = useState(false)
   const [dropPassphrase, setDropPassphrase] = useState(false)
   const [unlockPassword, setUnlockPassword] = useState('')
   const [unlockError, setUnlockError] = useState<string | null>(null)
   const [unlocking, setUnlocking] = useState(false)
+
+  const steamReachable = canReachSteam()
+  const tradesToken = vault.tokens.find(token => token.id === tradesId)
+
+  const { change } = vault
+  const saveSteamSession = useCallback(
+    (id: string, { steamId, session }: SignIn): void => {
+      change(id, token =>
+        token.type === 'steam' && token.confirmation
+          ? { ...token, confirmation: { ...token.confirmation, steamId, session } }
+          : token
+      )
+    },
+    [change]
+  )
 
   const copyCode = async (token: Token, code: string): Promise<void> => {
     const name = nameOf(token)
@@ -187,13 +208,23 @@ export function TotpPage(): ReactElement {
     const text = await readTextFile(file)
     if (text === null) return
 
-    const parsed = parseSteamMaFile(text, file.name)
+    // A normal site cannot use the confirmation keys, so it does not keep them either.
+    const parsed = parseSteamMaFile(text, file.name, { withConfirmations: steamReachable })
     if (!parsed.ok) {
       alert.error(MAFILE_ERRORS[parsed.reason])
       return
     }
     const { token } = parsed
-    if (vault.tokens.some(current => tokenKey(current) === tokenKey(token))) {
+    const existing = vault.tokens.find(current => tokenKey(current) === tokenKey(token))
+    if (existing) {
+      const { confirmation } = token
+      if (confirmation) {
+        vault.change(existing.id, current =>
+          current.type === 'steam' ? { ...current, confirmation } : current
+        )
+        alert.success(`Trade confirmations for ${nameOf(existing)} updated from the maFile.`)
+        return
+      }
       alert.info('That Steam account is already in your list.')
       return
     }
@@ -295,7 +326,7 @@ export function TotpPage(): ReactElement {
                 </DropdownItem>
                 <DropdownSeparator />
                 <DropdownFileItem
-                  accept={JSON_FILES}
+                  accept={ANY_FILE}
                   onFile={file => {
                     void readMaFile(file)
                   }}
@@ -398,6 +429,7 @@ export function TotpPage(): ReactElement {
                 }}
                 onEdit={token => setEditor({ token, draft: toTokenInput(token) })}
                 onShowQr={setQrToken}
+                onShowTrades={steamReachable ? token => setTradesId(token.id) : undefined}
                 onNextCode={nextCode}
                 onRemoveRequest={requestRemoval}
               />
@@ -443,6 +475,12 @@ export function TotpPage(): ReactElement {
       />
 
       <TokenQrDialog token={qrToken} onClose={() => setQrToken(null)} />
+
+      <SteamTradesDialog
+        token={tradesToken?.type === 'steam' ? tradesToken : null}
+        onClose={() => setTradesId(null)}
+        onSession={saveSteamSession}
+      />
 
       <PassphraseDialog
         open={passphraseOpen}

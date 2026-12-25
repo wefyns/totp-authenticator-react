@@ -6,7 +6,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 
 export default defineConfig(
-  globalIgnores(['dist', 'coverage', '.firebase/**']),
+  globalIgnores(['dist', 'dist-extension', 'coverage', '.firebase/**']),
 
   {
     // Plain JavaScript: this config and any scripts.
@@ -15,6 +15,11 @@ export default defineConfig(
     languageOptions: {
       globals: { ...globals.browser, ...globals.node },
     },
+  },
+
+  {
+    files: ['extension/**/*.js'],
+    languageOptions: { globals: globals.webextensions },
   },
 
   {

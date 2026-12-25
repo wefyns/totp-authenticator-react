@@ -1,6 +1,6 @@
 # TOTP Authenticator
 
-Browser authenticator for TOTP, HOTP and Steam Guard. Secrets stay in this browser. Nothing is sent to a server.
+Browser authenticator for TOTP, HOTP and Steam Guard. Secrets stay in this browser. The website sends nothing to a server; the optional extension talks to Steam, and only to Steam, to answer trades.
 
 [Try the demo](https://totp-authenticator-cb826.web.app)
 
@@ -11,6 +11,7 @@ Browser authenticator for TOTP, HOTP and Steam Guard. Secrets stay in this brows
 - Accept secrets with spaces, as hex, or as base64.
 - Import and export a JSON backup. Import can merge with the current list or replace it.
 - Import a Steam `maFile` and a Google Authenticator transfer (`otpauth-migration://`).
+- Accept or decline Steam trade confirmations (browser extension only, see below).
 - Show a QR code so a standard token can be moved to another authenticator. Steam Guard has no standard QR, so the app does not invent one.
 - Copy the current code, edit a token, reorder the list, and undo a deletion.
 - Optional passphrase. While it is on, the saved list is encrypted. The exported backup is still plain text, and the app says so. Forgetting the passphrase means the only way back is erasing the saved tokens.
@@ -38,6 +39,21 @@ yarn preview
 ```
 
 `yarn preview` serves the production build on port 3000.
+
+## Steam trade confirmations
+
+Steam does not let websites read confirmations, so this part only works when the app runs as a Chrome extension (Chrome or another Chromium browser, version 123 or later).
+
+```bash
+yarn build:extension
+```
+
+1. Open `chrome://extensions`, turn on Developer mode, choose “Load unpacked” and pick the `dist-extension` folder.
+2. Click the extension icon. The app opens in a tab with its own empty list: move tokens from the website with “Export backup” and “Import backup”.
+3. Import the `maFile` of the account, even if its code is already in the list. The file must contain `identity_secret`.
+4. Open the menu of that token and choose “Trade confirmations”. If the file has no live sign-in, the app asks for the Steam password once. The password is not saved.
+
+Removing the extension erases its tokens, so export a backup first. Whoever has the `maFile`, or this list without a passphrase, can confirm trades: set a passphrase. Only trades are answered here; market listings and account changes are counted and left to the Steam app.
 
 Tokens are stored in `localStorage` under the key `totps`. Without a passphrase they are plain text, so a browser extension on this site can read them. Details are in [docs/security.md](docs/security.md). How the files are shaped is in [docs/data-formats.md](docs/data-formats.md).
 

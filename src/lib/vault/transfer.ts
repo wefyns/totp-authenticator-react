@@ -1,7 +1,8 @@
 import { createId } from 'src/lib/id'
+import { readMaFileKeys, withoutSession } from 'src/lib/steam/account'
 import { toDateInput } from 'src/lib/totp/format'
 import { readToken, tokenKey, validateTokenInput } from 'src/lib/totp/token'
-import type { Token } from 'src/lib/totp/types'
+import type { SteamToken, Token } from 'src/lib/totp/types'
 
 const BACKUP_FORMAT = 'totp-authenticator'
 const BACKUP_VERSION = 2
@@ -36,12 +37,13 @@ export function downloadFile(filename: string, content: string, mimeType: string
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
+/** Steam sign-ins are left out: they expire, and a file that carries one opens the account. */
 export function serializeBackup(tokens: Token[]): string {
   const backup = {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
     exportedAt: new Date().toISOString(),
-    tokens,
+    tokens: tokens.map(withoutSession),
   }
   return JSON.stringify(backup, null, 2)
 }
@@ -99,13 +101,18 @@ export function parseBackup(text: string): ParseBackupResult {
 }
 
 export type ParseMaFileResult =
-  { ok: true; token: Token } | { ok: false; reason: 'not-json' | 'no-secret' | 'invalid' }
+  { ok: true; token: SteamToken } | { ok: false; reason: 'not-json' | 'no-secret' | 'invalid' }
 
 /**
  * Reads a Steam Desktop Authenticator maFile: `{ "account_name": "…", "shared_secret": "…" }`.
- * Only the shared secret is used; identity secret and revocation code are ignored.
+ * Only the shared secret is used unless `withConfirmations` asks for the identity secret and
+ * the saved sign-in as well. The revocation code is always ignored.
  */
-export function parseSteamMaFile(text: string, filename: string): ParseMaFileResult {
+export function parseSteamMaFile(
+  text: string,
+  filename: string,
+  { withConfirmations = false }: { withConfirmations?: boolean } = {}
+): ParseMaFileResult {
   let data: unknown
   try {
     data = JSON.parse(text)
@@ -126,7 +133,9 @@ export function parseSteamMaFile(text: string, filename: string): ParseMaFileRes
     secret: data.shared_secret,
   })
 
-  return result.ok ? { ok: true, token: result.token } : { ok: false, reason: 'invalid' }
+  if (!result.ok || result.token.type !== 'steam') return { ok: false, reason: 'invalid' }
+  const confirmation = withConfirmations ? readMaFileKeys(data, text) : undefined
+  return { ok: true, token: confirmation ? { ...result.token, confirmation } : result.token }
 }
 
 export interface MergeResult {

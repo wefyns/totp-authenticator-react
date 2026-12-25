@@ -30,10 +30,30 @@ export interface HotpToken extends TokenBase {
   counter: number
 }
 
+/** Steam sign-in that lets the app ask for confirmations. Both values are JWTs. */
+export interface SteamSession {
+  /** Lives about a day; renewed with the refresh token. */
+  accessToken?: string
+  refreshToken: string
+}
+
+/** What answering trade confirmations needs on top of the code. Only the extension stores it. */
+export interface SteamConfirmationKeys {
+  /** Steam `identity_secret`, base64. */
+  identitySecret: string
+  /** 64-bit id, kept as text: it does not fit into a JavaScript number. */
+  steamId?: string
+  deviceId?: string
+  /** Steam login name. The label can be edited, so it is kept apart. */
+  accountName?: string
+  session?: SteamSession
+}
+
 export interface SteamToken extends TokenBase {
   type: 'steam'
   /** Steam `shared_secret`, base64. */
   secret: string
+  confirmation?: SteamConfirmationKeys
 }
 
 export type Token = TotpToken | HotpToken | SteamToken

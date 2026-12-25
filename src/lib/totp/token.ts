@@ -1,5 +1,6 @@
 import { createId } from 'src/lib/id'
 import { base64ToBytes } from 'src/lib/crypto/encoding'
+import { readConfirmationKeys } from 'src/lib/steam/account'
 import {
   CODE_UNAVAILABLE,
   DEFAULT_ALGORITHM,
@@ -134,7 +135,11 @@ export function createToken(input: TokenInput): TokenValidation {
 
 /** Re-validates the edit form and applies it on top of the existing token's id and position. */
 export function applyTokenInput(existing: Token, input: TokenInput): TokenValidation {
-  return validateTokenInput(input, { id: existing.id, addedAt: existing.addedAt })
+  const result = validateTokenInput(input, { id: existing.id, addedAt: existing.addedAt })
+  if (!result.ok || result.token.type !== 'steam' || existing.type !== 'steam') return result
+  // Another shared secret means another account, so the old confirmation keys do not apply.
+  if (!existing.confirmation || result.token.secret !== existing.secret) return result
+  return { ok: true, token: { ...result.token, confirmation: existing.confirmation } }
 }
 
 /**
@@ -169,7 +174,10 @@ export function readToken(value: unknown, now = Date.now()): Token | null {
   }
 
   const result = validateTokenInput(input, meta)
-  return result.ok ? result.token : null
+  if (!result.ok) return null
+  if (result.token.type !== 'steam') return result.token
+  const confirmation = readConfirmationKeys(value.confirmation)
+  return confirmation ? { ...result.token, confirmation } : result.token
 }
 
 /** The token expressed as form input, e.g. to open the edit dialog. */

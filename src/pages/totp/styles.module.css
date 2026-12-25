@@ -319,3 +319,34 @@
   background: #fff;
   border-radius: var(--radius-md);
 }
+
+/* ---- Steam trades ------------------------------------------------------ */
+
+.trades {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trade {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+
+.tradeTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.tradeLink {
+  justify-self: start;
+  font-size: 13px;
+  color: var(--color-code);
+}

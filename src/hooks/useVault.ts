@@ -23,6 +23,8 @@ export interface Vault extends VaultState {
   /** Adds tokens that are not in the list yet. */
   addMany: (incoming: Token[]) => MergeResult
   update: (token: Token) => void
+  /** Changes the token as it is now, for results that arrive after an async wait. */
+  change: (id: string, apply: (token: Token) => Token) => void
   remove: (id: string) => void
   /** Puts a token back, e.g. after an undo. */
   insertAt: (token: Token, index: number) => void
@@ -110,6 +112,13 @@ export function useVault(): Vault {
   const update = useCallback(
     (token: Token): void => {
       commit(tokens => tokens.map(current => (current.id === token.id ? token : current)))
+    },
+    [commit]
+  )
+
+  const change = useCallback(
+    (id: string, apply: (token: Token) => Token): void => {
+      commit(tokens => tokens.map(current => (current.id === id ? apply(current) : current)))
     },
     [commit]
   )
@@ -236,6 +245,7 @@ export function useVault(): Vault {
     add,
     addMany,
     update,
+    change,
     remove,
     insertAt,
     move,

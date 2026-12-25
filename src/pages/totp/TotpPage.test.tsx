@@ -129,7 +129,8 @@ async function importBackup(user: UserEvent, file: File): Promise<HTMLElement> {
 
 /** Feeds a file to "Import Steam maFile" in the + menu. */
 function importMaFile(user: UserEvent, file: File): Promise<void> {
-  return pickFile(user, 'Add token', 'Import Steam maFile', file)
+  // No browser knows the .maFile extension, so a real one arrives without a MIME type.
+  return pickFile(user, 'Add token', 'Import Steam maFile', new File([file], file.name))
 }
 
 describe('TotpPage', () => {

@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "TOTP Authenticator",
+  "version": "0.1.0",
+  "description": "TOTP, HOTP and Steam Guard codes, plus Steam trade confirmations.",
+  "minimum_chrome_version": "123",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAywD4nHxO+i36XUZDyMwc2KMNSya5t9ejzw+t7ZEFTltBM4GLkTapa88vwS9ENgrMgsu0qMV6Ef+ul0KDSXlz/CE60gG2k/7z3x5p9zcciZTDXyM4Nh2dmzf0+Q02InDzj93aEZfNtWHT3GbSk7L3gpJ5XR+GpTqj8mei4+YCN4b4VamYOV0laLdKhygVOUeldNz0ZkDBbhRcWQM/HuQZxHqyYaPTfpgLr+YtM2srmDyezfBiiah+BAQy6UpAdmYre1DX31POlP0my20qiubimsTyZ0bEseKS3PPENdj8dlw5if1zvOLraE5HnGXLObiSJy4TABgTLJjRVJjSPT84kQIDAQAB",
+  "icons": { "128": "icon-128.png" },
+  "action": { "default_title": "Open the authenticator" },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["declarativeNetRequestWithHostAccess"],
+  "host_permissions": ["https://api.steampowered.com/*", "https://steamcommunity.com/*"],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.steampowered.com https://steamcommunity.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+  }
+}

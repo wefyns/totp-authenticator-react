@@ -13,6 +13,7 @@ yarn typecheck
 yarn lint
 yarn format:check
 yarn build        # tsc -b, затем vite build
+yarn build:extension  # то же приложение как расширение Chrome, в dist-extension
 yarn preview      # http://localhost:3000
 ```
 

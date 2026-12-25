@@ -7,13 +7,14 @@ import {
   MenuIcon,
   NextIcon,
   QrIcon,
+  TradeIcon,
 } from 'src/assets/icons'
 import { CountdownRing, Dropdown, DropdownItem, DropdownSeparator, IconButton } from 'src/common'
 import { CODE_UNAVAILABLE, LIMITS } from 'src/lib/totp/constants'
 import { formatCode } from 'src/lib/totp/format'
 import { generateCode, getStepMs } from 'src/lib/totp/generate'
 import { tokenTitle } from 'src/lib/totp/token'
-import type { Token } from 'src/lib/totp/types'
+import type { SteamToken, Token } from 'src/lib/totp/types'
 import styles from './styles.module.css'
 
 /** Props handed out by the drag-and-drop list for the element that starts a drag. */
@@ -27,6 +28,8 @@ export interface TotpItemProps {
   onCopy: (token: Token, code: string) => void
   onEdit: (token: Token) => void
   onShowQr?: (token: Token) => void
+  /** Steam tokens only; left out where Steam cannot be reached. */
+  onShowTrades?: (token: SteamToken) => void
   /** Counter-based tokens only: moves on to the next code. */
   onNextCode: (token: Token) => void
   onRemoveRequest: (token: Token) => void
@@ -40,6 +43,7 @@ export function TotpItem({
   onCopy,
   onEdit,
   onShowQr,
+  onShowTrades,
   onNextCode,
   onRemoveRequest,
 }: TotpItemProps): ReactElement {
@@ -103,6 +107,11 @@ export function TotpItem({
         <DropdownItem onSelect={copy} icon={<CopyIcon />}>
           Copy code
         </DropdownItem>
+        {token.type === 'steam' && onShowTrades && (
+          <DropdownItem onSelect={() => onShowTrades(token)} icon={<TradeIcon />}>
+            Trade confirmations
+          </DropdownItem>
+        )}
         <DropdownItem onSelect={() => onEdit(token)} icon={<EditIcon />}>
           Edit
         </DropdownItem>
